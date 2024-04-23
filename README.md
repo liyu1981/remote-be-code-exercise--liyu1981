@@ -13,7 +13,9 @@ If you have any questions, don't hesitate to reach out directly to code_exercise
 ## Expectations
 
 * It should be production-ready code - the code will show us how you ship things to production and be a mirror of your craft.
-  * Just to be extra clear: We don't actually expect you to deploy it somewhere or build a release. It's meant as a statement regarding the quality of the solution.
+  * Just to be extra clear:
+     * We don't actually expect you to deploy it somewhere or build a release. It's meant as a statement regarding the quality of the solution.
+     * We don't expect you to implement authentication and authorization.
 * Use your best judgement when modelling the data and relationships.
 * Take whatever time you need - we won’t look at start/end dates, you have a life besides this and we respect that! Moreover, if there is something you had to leave incomplete or there is a better solution you would implement but couldn’t due to personal time constraints, please try to walk us through your thought process or any missing parts, using the “Implementation Details” section below.
 
@@ -23,9 +25,9 @@ You will be working on an existing [Phoenix](https://www.phoenixframework.org/) 
 
 This exercise requires you to:
 
-1. 🔧 Fix existing bugs in the application
+1. 🔧 Fix existing bugs in the application.
 2. 📑 Create an employee resource, implement default CRUD operations and seed the database.
-3. 🧮 Implement an endpoint to provide salary metrics about employees
+3. 🧮 Implement an endpoint to provide salary metrics about employees.
 
 ### 🔧 1.Fix existing bugs in the application
 
@@ -33,7 +35,7 @@ Unfortunately the application is not behaving as expected and it can use some fi
 
 > 💡 Tests will help you find what is broken
 
-### 📑 2.Create an employee resource, implement default CRUD operations and seed the database.
+### 📑 2.Create an employee resource, implement default CRUD operations and seed the database
 
 The application already has two resources: `country` and `currency`. You will have to create an `employee` resource and implement default [CRUD](https://en.wikipedia.org/wiki/Create,_read,_update_and_delete) operations.
 
