@@ -69,7 +69,7 @@ Create a new endpoint(s) to provide data about salaries:
 ### When you're done
 
 - Complete the "Implementation Details" section at the bottom of this README.
-- Open a Pull Request in this repo and send the link to code_exercise@remote.com.
+- Open a Pull Request in this repo and send the link to code_exercise@remote.com. We kindly ask that you do not share the challenge and your solution publicly.
 - You can also send some feedback about this exercise. Was it too short/big? Boring? Let us know!
 
 ---
