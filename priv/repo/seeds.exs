@@ -9,10 +9,9 @@
 #
 # We recommend using the bang functions (`insert!`, `update!`
 # and so on) as they will fail if something goes wrong.
-# 
-# The code below demonstrates initial data insertion for currencies and countries. 
+#
+# The code below demonstrates initial data insertion for currencies and countries.
 # Please feel free to update the code if you consider it necessary.
-
 
 alias Exercise.Countries
 
@@ -32,18 +31,19 @@ currency_data = [
   ["New Zealand Dollar", "NZD", "$"],
   ["United States Dollar", "USD", "$"],
   ["Canadian Dollar", "CAD", "$"],
-  ["Swiss Franc", "CHF", "¥"],
-  ["Japanese Yen", "JPY", "CHF"]
+  ["Swiss Franc", "CHF", "₣"],
+  ["Japanese Yen", "JPY", "¥"]
 ]
 
 for currency <- currency_data do
   [name, code, symbol] = currency
 
-  {:ok, _currency} = Countries.create_currency(%{
-    name: name,
-    code: code,
-    symbol: symbol
-  })
+  {:ok, _currency} =
+    Countries.create_currency(%{
+      name: name,
+      code: code,
+      symbol: symbol
+    })
 end
 
 # Seed the 12 supported countries
@@ -66,9 +66,10 @@ for country <- country_data do
   [name, code, currency_code] = country
   currency = Countries.get_currency_by_code!(currency_code)
 
-  {:ok, _country} = Countries.create_country(%{
-    name: name,
-    code: code,
-    currency_id: currency.id
-  })
+  {:ok, _country} =
+    Countries.create_country(%{
+      name: name,
+      code: code,
+      currency_id: currency.id
+    })
 end
