@@ -12,7 +12,7 @@ If you have any questions, don't hesitate to reach out directly to code_exercise
 
 ## Expectations
 
-* It should be production-ready code - the code will show us how you ship things to production and be a mirror of your craft.
+* It should be production-ready code - the code will show us how you ship things on a daily basis, it should not only show your learnings from the language itself, but also the knowledge required around databases, testing, and best practices overall. 
   * Just to be extra clear:
      * We don't actually expect you to deploy it somewhere or build a release. It's meant as a statement regarding the quality of the solution.
      * We don't expect you to implement authentication and authorization.
