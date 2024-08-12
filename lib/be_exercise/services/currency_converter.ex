@@ -7,7 +7,11 @@ defmodule Exercise.Services.CurrencyConverter do
   """
 
   def convert(from, to, amount) do
-    rates()["#{to}#{from}"] * amount
+    if Map.has_key?(rates(), "#{from}#{to}") do
+      {:ok, rates()["#{from}#{to}"] * amount}
+    else
+      {:error, "unsupported currencies conversion"}
+    end
   end
 
   defp rates do
