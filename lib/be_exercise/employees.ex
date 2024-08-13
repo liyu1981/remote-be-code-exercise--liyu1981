@@ -5,13 +5,33 @@ defmodule Exercise.Employees do
   alias Exercise.Employee
   alias Exercise.Services.CurrencyConverter
 
+  def list_employees do
+    Repo.all(Employee)
+  end
+
+  def get_employee!(id), do: Repo.get!(Employee, id)
+
   def create_employee(attrs \\ %{}) do
     %Employee{}
     |> Employee.changeset(attrs)
     |> Repo.insert()
   end
 
-  def create_employee_with_currency_code(currency_code, attrs \\ %{})
+  def update_employee(%Employee{} = employee, attrs) do
+    employee
+    |> Employee.changeset(attrs)
+    |> Repo.update()
+  end
+
+  def delete_employee(%Employee{} = employee) do
+    Repo.delete(employee)
+  end
+
+  def change_employee(%Employee{} = employee, attrs \\ %{}) do
+    Employee.changeset(employee, attrs)
+  end
+
+  def gen_employee_payload_with_currency_code(attrs \\ %{}, currency_code)
       when is_binary(currency_code) do
     cond do
       Map.has_key?(attrs, :salary) ->
@@ -29,10 +49,16 @@ defmodule Exercise.Employees do
               end
           end
 
-        {:ok, _} = create_employee(Map.put(attrs, :salary_in_usd, salary_in_usd))
+        Map.put(attrs, :salary_in_usd, salary_in_usd)
 
       true ->
-        {:ok, _} = create_employee(attrs)
+        attrs
     end
+  end
+
+  def create_employee_with_currency_code(attrs \\ %{}, currency_code)
+      when is_binary(currency_code) do
+    payload = gen_employee_payload_with_currency_code(attrs, currency_code)
+    create_employee(payload)
   end
 end

@@ -143,23 +143,38 @@ random_10k_names_and_job_titles =
     10_000
   )
 
-IO.inspect(hd(random_10k_names_and_job_titles))
+# IO.inspect(hd(random_10k_names_and_job_titles))
 
 max_salary = 1_000_000
 
-for {first_name, last_name, job_title} <- random_10k_names_and_job_titles do
-  [_, country_code, currency_code] = Enum.random(country_data)
+random_10k_employee_payloads =
+  Enum.map(
+    random_10k_names_and_job_titles,
+    fn {first_name, last_name, job_title} ->
+      [_, country_code, currency_code] = Enum.random(country_data)
 
-  payload = %{
-    full_name: "#{first_name} #{last_name}",
-    job_title: job_title,
-    salary: :rand.uniform(max_salary),
-    country_id: country_code_id_map[country_code],
-    currency_id: currency_code_id_map[currency_code]
-  }
+      payload = %{
+        full_name: "#{first_name} #{last_name}",
+        job_title: job_title,
+        salary: :rand.uniform(max_salary),
+        country_id: country_code_id_map[country_code],
+        currency_id: currency_code_id_map[currency_code]
+      }
 
-  IO.puts("adding employee: [#{country_code}]#{inspect(payload)}")
+      # IO.puts("adding employee: [#{country_code}]#{inspect(payload)}")
 
-  {:ok, _employee} =
-    Employees.create_employee_with_currency_code(currency_code, payload)
-end
+      # {:ok, _employee} =
+      #  Employees.create_employee_with_currency_code(currency_code, payload)
+      Employees.gen_employee_payload_with_currency_code(payload, currency_code)
+    end
+  )
+
+IO.inspect(hd(random_10k_employee_payloads))
+
+{:ok, _} =
+  random_10k_employee_payloads
+  |> Enum.with_index()
+  |> Enum.reduce(Ecto.Multi.new(), fn {payload, index}, tx ->
+    Ecto.Multi.insert(tx, "employee#{index}", Employees.change_employee(%Employee{}, payload))
+  end)
+  |> Repo.transaction()
