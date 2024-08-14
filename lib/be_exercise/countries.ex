@@ -156,6 +156,14 @@ defmodule Exercise.Countries do
   """
   def get_country!(id), do: Repo.get!(Country, id)
 
+  def get_country_by_code!(code) do
+    Repo.one!(
+      from c in Country,
+        where: c.code == ^code,
+        select: c
+    )
+  end
+
   @doc """
   Creates a country.
 

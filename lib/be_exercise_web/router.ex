@@ -10,6 +10,7 @@ defmodule ExerciseWeb.Router do
 
     resources "/currencies", CurrencyController
     resources "/countries", CountryController
+    resources "/salary_metrics", SalaryMetricsController
   end
 
   # Enables LiveDashboard only for development

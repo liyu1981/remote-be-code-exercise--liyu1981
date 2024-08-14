@@ -1,5 +1,6 @@
 defmodule Exercise.Employees do
   import Ecto.Query, warn: false
+  alias Exercise.Employees
   alias Exercise.Repo
 
   alias Exercise.Employee
@@ -10,6 +11,22 @@ defmodule Exercise.Employees do
   end
 
   def get_employee!(id), do: Repo.get!(Employee, id)
+
+  def get_employees_by_country_id(id) do
+    Repo.all(
+      from e in Employee,
+        where: e.country_id == ^id,
+        select: e
+    )
+  end
+
+  def get_employees_by_job_title(job_title) do
+    Repo.all(
+      from e in Employee,
+        where: e.job_title == ^job_title,
+        select: e
+    )
+  end
 
   def create_employee(attrs \\ %{}) do
     %Employee{}
