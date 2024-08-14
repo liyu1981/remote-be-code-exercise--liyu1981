@@ -12,7 +12,7 @@ If you have any questions, don't hesitate to reach out directly to code_exercise
 
 ## Expectations
 
-* It should be production-ready code - the code will show us how you ship things on a daily basis, it should not only show your learnings from the language itself, but also the knowledge required around databases, testing, and best practices overall. 
+* It should be production-ready code - the code will show us how you ship things on a daily basis, it should not only show your learnings from the language itself, but also the knowledge required around databases, testing, and best practices overall.
   * Just to be extra clear:
      * We don't actually expect you to deploy it somewhere or build a release. It's meant as a statement regarding the quality of the solution.
      * We don't expect you to implement authentication and authorization.
@@ -109,4 +109,102 @@ Now you can visit [`localhost:4000/api/currencies`](http://localhost:4000/api/cu
 
 ## Implementation details
 
-This section is for you to fill in with any decisions you made that may be relevant. You can also change this README to fit your needs.
+0. **Design decision**: when save employee record, an calculated `salary_in_usd` will also be saved into database, so that later query the avg salary for job title will be more efficient. The calculated `salary_in_usd` attribute is best to be calculated with database triggers if we have currency rate is also stored in database. But in our scenario, our currency rate is not saved in database, so `salary_in_usd` is calculated before `create_employee` record in phoenix code. My implementation will also try to sanitize `salary_in_usd` according to `currency_id` in case the data provided is wrong (tests are implemented in `test/be_exercise/employees_test.exs`).
+
+1. the bugs are fixed. Simply `mix test` to check it
+
+```bash
+yli@yli-hx90g:~/be-code-exercise--liyu1981$ mix test
+warning: :logger :level has been set to :warn in config files, please use :warning instead
+  (logger 1.15.5) lib/logger/app.ex:102: Logger.App.default_level/0
+  (logger 1.15.5) lib/logger/app.ex:35: Logger.App.start/2
+  (kernel 9.0.2) application_master.erl:293: :application_master.start_it_old/4
+
+.....we are here
+..........................................
+Finished in 0.2 seconds (0.1s async, 0.1s sync)
+47 tests, 0 failures
+
+Randomized with seed 567912
+[os_mon] memory supervisor port (memsup): Erlang has closed
+[os_mon] cpu supervisor port (cpu_sup): Erlang has closed
+```
+
+2. employee resource and default CRUD operations are implemented in `lib/be_exercise/employee.ex` and `lib/be_exercise/employees.ex`, the tests are in `test/be_exercise/employees_test.exs`. `mix test test/be_exercise/employees_test.exs` to check it.
+
+3. `seeds.exs` is updated with employee data. It will generate 10k employees, but can change with the line `max_employees = 10_000` in beginning of `seeds.exs`
+
+4. endpoints to provide salary metrics about employees are implemented
+
+usage:
+```
+  /api/salary_metrics/<>?country=<country code> or
+  /api/salary_metrics/<>?job_title=<job title>
+
+  <type> = min/max/avg for country, avg for job_title
+  <country code> = AUS/CAN/FRA/JPN/ITA/LIE/NZL/PRT/ESP/CHE/GBR/USA
+  <job title> = ...
+```
+
+some examples are
+
+```bash
+GET http://localhost:4000/api/salary_metrics/min?country=AUS
+
+{
+    "data": {
+        "country": "AUS",
+        "salary": {
+            "min": 557,
+            "currency": "AUD"
+        }
+    }
+}
+```
+
+```bash
+GET http://localhost:4000/api/salary_metrics/avg?country=AUS
+
+{
+    "data": {
+        "country": "AUS",
+        "salary": {
+            "currency": "AUD",
+            "avg": 497613.065497076
+        }
+    }
+}
+```
+
+```bash
+GET http://localhost:4000/api/salary_metrics/avg?job_title=Personal%20Trainer
+
+{
+    "data": {
+        "job_title": "Personal Trainer",
+        "salary": {
+            "currency": "USD",
+            "avg": 43323020.30830149
+        }
+    }
+}
+```
+
+salary metrics by job title are not implemented with fuzzy search, so depends on the seeding, above example may not work. In order to validate it manually, may need use `psql` to query `select job_title from employees limit 10;` to find out job titles there. Otherwise, with invalid job title, the endpoint will return avg as 0 like below
+
+```bash
+GET http://localhost:4000/api/salary_metrics/avg?job_title=Personal%20Trainer1
+
+{
+    "data": {
+        "job_title": "Personal Trainer1",
+        "salary": {
+            "currency": "USD",
+            "avg": 0
+        }
+    }
+}
+```
+
+
+unit tests are in `test/be_exercise_web/controllers/salary_metrics_controller_test.exs`

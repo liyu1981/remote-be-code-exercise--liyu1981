@@ -24,6 +24,8 @@ Repo.delete_all(Employee)
 Repo.delete_all(Country)
 Repo.delete_all(Currency)
 
+max_employees = 10_000
+
 # Seed the 8 supported currencies
 # Euro (EUR)
 # UK Pound Sterling (GBP)
@@ -140,7 +142,7 @@ random_10k_names_and_job_titles =
     first_names,
     last_names,
     job_titles_subset,
-    10_000
+    max_employees
   )
 
 # IO.inspect(hd(random_10k_names_and_job_titles))
