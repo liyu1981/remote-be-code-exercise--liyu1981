@@ -1,6 +1,6 @@
 defmodule Exercise.Employees do
   import Ecto.Query, warn: false
-  alias Exercise.Employees
+  alias Exercise.Countries
   alias Exercise.Repo
 
   alias Exercise.Employee
@@ -28,10 +28,34 @@ defmodule Exercise.Employees do
     )
   end
 
-  def create_employee(attrs \\ %{}) do
+  defp create_employee_impl(attrs, sanitize) when is_boolean(sanitize) do
+    sanitized_attrs =
+      if sanitize do
+        if Map.has_key?(attrs, :currency_id) and Map.has_key?(attrs, :salary) do
+          %{:currency_id => currency_id, :salary => salary} = attrs
+          currency_row = Countries.get_currency!(currency_id)
+          {:ok, salary_in_usd} = CurrencyConverter.convert(currency_row.code, "USD", salary)
+          Map.put(attrs, :salary_in_usd, salary_in_usd)
+        else
+          attrs
+        end
+      else
+        attrs
+      end
+
     %Employee{}
-    |> Employee.changeset(attrs)
+    |> Employee.changeset(sanitized_attrs)
     |> Repo.insert()
+  end
+
+  def create_employee(attrs \\ %{}) do
+    create_employee_impl(attrs, true)
+  end
+
+  def create_employee_with_currency_code(attrs \\ %{}, currency_code)
+      when is_binary(currency_code) do
+    payload = gen_employee_payload_with_currency_code(attrs, currency_code)
+    create_employee_impl(payload, false)
   end
 
   def update_employee(%Employee{} = employee, attrs) do
@@ -71,11 +95,5 @@ defmodule Exercise.Employees do
       true ->
         attrs
     end
-  end
-
-  def create_employee_with_currency_code(attrs \\ %{}, currency_code)
-      when is_binary(currency_code) do
-    payload = gen_employee_payload_with_currency_code(attrs, currency_code)
-    create_employee(payload)
   end
 end

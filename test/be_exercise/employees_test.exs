@@ -75,6 +75,25 @@ defmodule Exercise.EmployeesTest do
       assert {:ok, employee_row.salary_in_usd} == CurrencyConverter.convert("AUD", "USD", 10_000)
     end
 
+    test "create_employee/1 with wrong salary_in_usd will be fixed" do
+      {:ok, currency_row} = Countries.create_currency(@valid_currency)
+
+      {:ok, country_row} =
+        Countries.create_country(Enum.into(%{currency_id: currency_row.id}, @valid_country))
+
+      {:ok, employee_row} =
+        %{}
+        |> Enum.into(@valid_attrs)
+        |> Map.put(:country_id, country_row.id)
+        |> Map.put(:currency_id, currency_row.id)
+        |> Map.put(:salary_in_usd, 0)
+        |> Employees.create_employee()
+
+      IO.puts("we are here")
+
+      assert {:ok, employee_row.salary_in_usd} == CurrencyConverter.convert("AUD", "USD", 10_000)
+    end
+
     test "create_employee/1 with invalid data returns error changeset" do
       assert {:error, %Ecto.Changeset{}} = Employees.create_employee(@invalid_attrs)
     end

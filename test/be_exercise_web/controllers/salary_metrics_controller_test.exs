@@ -65,7 +65,7 @@ defmodule ExerciseWeb.SalaryMetricsControllerTest do
   describe "country" do
     setup [:seeds]
 
-    test "min", %{conn: conn, aus_row: aus_row, aus2_row: aus2_row, usa_row: usa_row} do
+    test "min", %{conn: conn, aus_row: _aus_row, aus2_row: _aus2_row, usa_row: _usa_row} do
       conn = get(conn, Routes.salary_metrics_path(conn, :show, "min", %{country: "AUS"}))
 
       assert json_response(conn, 200)["data"] == %{
@@ -74,7 +74,7 @@ defmodule ExerciseWeb.SalaryMetricsControllerTest do
              }
     end
 
-    test "max", %{conn: conn, aus_row: aus_row, aus2_row: aus2_row, usa_row: usa_row} do
+    test "max", %{conn: conn, aus_row: _aus_row, aus2_row: _aus2_row, usa_row: _usa_row} do
       conn = get(conn, Routes.salary_metrics_path(conn, :show, "max", %{country: "AUS"}))
 
       assert json_response(conn, 200)["data"] == %{
@@ -83,7 +83,7 @@ defmodule ExerciseWeb.SalaryMetricsControllerTest do
              }
     end
 
-    test "avg", %{conn: conn, aus_row: aus_row, aus2_row: aus2_row, usa_row: usa_row} do
+    test "avg", %{conn: conn, aus_row: _aus_row, aus2_row: _aus2_row, usa_row: _usa_row} do
       conn = get(conn, Routes.salary_metrics_path(conn, :show, "avg", %{country: "AUS"}))
 
       assert json_response(conn, 200)["data"] == %{
@@ -96,7 +96,7 @@ defmodule ExerciseWeb.SalaryMetricsControllerTest do
   describe "job_title" do
     setup [:seeds]
 
-    test "avg", %{conn: conn, aus_row: aus_row, aus2_row: aus2_row, usa_row: usa_row} do
+    test "avg", %{conn: conn, aus_row: _aus_row, aus2_row: _aus2_row, usa_row: _usa_row} do
       conn =
         get(
           conn,
